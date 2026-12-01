@@ -9,7 +9,7 @@ import { navigate } from './utils/constants'
 import { inRange } from './utils/eventLevels'
 import { isSelected } from './utils/selection'
 
-const DEFAULT_LENGTH = 30;
+const DEFAULT_LENGTH = 30
 function Agenda({
   accessors,
   components,
@@ -113,8 +113,13 @@ function Agenda({
       }
     }
 
+    // the end is exclusive: an event ending at midnight is not listed on the
+    // next day, so it only continues after if it ends later than that
+    const nextDay = localizer.add(localizer.startOf(day, 'day'), 1, 'day')
+
     if (localizer.gt(day, start, 'day')) labelClass = 'rbc-continues-prior'
-    if (localizer.lt(day, end, 'day')) labelClass += ' rbc-continues-after'
+    if (localizer.gt(end, nextDay, 'minutes'))
+      labelClass += ' rbc-continues-after'
 
     return (
       <span className={labelClass.trim()}>
@@ -223,11 +228,7 @@ Agenda.range = (start, { length = DEFAULT_LENGTH, localizer }) => {
   return { start, end }
 }
 
-Agenda.navigate = (
-  date,
-  action,
-  { length = DEFAULT_LENGTH, localizer }
-) => {
+Agenda.navigate = (date, action, { length = DEFAULT_LENGTH, localizer }) => {
   switch (action) {
     case navigate.PREVIOUS:
       return localizer.add(date, -length, 'day')

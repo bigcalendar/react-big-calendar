@@ -165,6 +165,58 @@ describe('Agenda — timeRangeLabel branches', () => {
   })
 })
 
+// ── Continuation marks with an exclusive end ──────────────────────────────────
+describe('Agenda — continuation marks treat the end as exclusive', () => {
+  // the class of each time cell's label, in row order
+  const continuationClasses = (container) =>
+    Array.from(
+      container.querySelectorAll('.rbc-agenda-time-cell > span'),
+      (span) => span.className
+    )
+
+  test('no continues-after on a single-day all-day event', () => {
+    const events = [{
+      id: 1, title: 'One Day', allDay: true,
+      start: new Date(2023, 0, 16), end: new Date(2023, 0, 17),
+    }]
+    const { container } = render(<Agenda {...agendaProps} events={events} />)
+    expect(continuationClasses(container)).toEqual([''])
+  })
+
+  test('no continues-after on the last day of a multi-day all-day event', () => {
+    const events = [{
+      id: 1, title: 'Two Days', allDay: true,
+      start: new Date(2023, 0, 16), end: new Date(2023, 0, 18),
+    }]
+    const { container } = render(<Agenda {...agendaProps} events={events} />)
+    expect(continuationClasses(container)).toEqual([
+      'rbc-continues-after',
+      'rbc-continues-prior',
+    ])
+  })
+
+  test('no continues-after on a timed event ending at midnight', () => {
+    const events = [{
+      id: 1, title: 'Late Evening',
+      start: new Date(2023, 0, 16, 22, 0), end: new Date(2023, 0, 17),
+    }]
+    const { container } = render(<Agenda {...agendaProps} events={events} />)
+    expect(continuationClasses(container)).toEqual([''])
+  })
+
+  test('continues-after when a timed event ends after midnight', () => {
+    const events = [{
+      id: 1, title: 'Past Midnight',
+      start: new Date(2023, 0, 16, 22, 0), end: new Date(2023, 0, 17, 1, 0),
+    }]
+    const { container } = render(<Agenda {...agendaProps} events={events} />)
+    expect(continuationClasses(container)).toEqual([
+      'rbc-continues-after',
+      'rbc-continues-prior',
+    ])
+  })
+})
+
 // ── Custom components (Event, date, time) ─────────────────────────────────────
 describe('Agenda — custom event/date/time components', () => {
   const events = [{
