@@ -129,6 +129,45 @@ describe('BackgroundCells — selectable', () => {
   })
 })
 
+describe('BackgroundCells — boundary clicks', () => {
+  test.each([
+    [false, 6],
+    [true, 0],
+  ])('selects the rightmost day when rtl=%s', (rtl, slot) => {
+    const onSelectSlot = jest.fn()
+    const ref = React.createRef()
+    const { container } = render(
+      <BackgroundCells
+        {...defaultProps}
+        selectable
+        rtl={rtl}
+        onSelectSlot={onSelectSlot}
+        ref={ref}
+      />
+    )
+    const row = container.querySelector('.rbc-row-bg')
+    jest.spyOn(row, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0 })
+    Object.defineProperties(row, {
+      offsetWidth: { value: 700 },
+      offsetHeight: { value: 30 },
+    })
+
+    const elementFromPoint = document.elementFromPoint
+    document.elementFromPoint = () => row.lastElementChild
+    try {
+      const point = { x: 700, y: 15, clientX: 700, clientY: 15 }
+      act(() => ref.current._selector.emit('click', point))
+      expect(onSelectSlot).toHaveBeenCalledTimes(1)
+      expect(onSelectSlot).toHaveBeenCalledWith(
+        expect.objectContaining({ start: slot, end: slot, action: 'click' })
+      )
+    } finally {
+      if (elementFromPoint === undefined) delete document.elementFromPoint
+      else document.elementFromPoint = elementFromPoint
+    }
+  })
+})
+
 describe('BackgroundCells — _selectSlot', () => {
   test('calls onSelectSlot with valid indices', () => {
     const onSelectSlot = jest.fn()

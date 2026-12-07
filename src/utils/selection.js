@@ -19,6 +19,11 @@ export function getSlotAtX(rowBox, x, rtl, slots) {
     : Math.floor((x - rowBox.left) / cellWidth)
 }
 
+// Background selection can end beyond the row, unlike hit testing for events.
+export function getClampedSlotAtX(rowBox, x, rtl, slots) {
+  return Math.max(0, Math.min(slots - 1, getSlotAtX(rowBox, x, rtl, slots)))
+}
+
 export function pointInBox(box, { x, y }) {
   return y >= box.top && y <= box.bottom && x >= box.left && x <= box.right
 }
@@ -28,10 +33,8 @@ export function dateCellSelection(start, rowBox, box, slots, rtl) {
   let endIdx = -1
   let lastSlotIdx = slots - 1
 
-  let cellWidth = slotWidth(rowBox, slots)
-
   // cell under the mouse
-  let currentSlot = getSlotAtX(rowBox, box.x, rtl, slots)
+  let currentSlot = getClampedSlotAtX(rowBox, box.x, rtl, slots)
 
   // Identify row as either the initial row
   // or the row under the current mouse point
@@ -61,9 +64,7 @@ export function dateCellSelection(start, rowBox, box, slots, rtl) {
 
   if (isStartRow) {
     // select the cell under the initial point
-    startIdx = endIdx = rtl
-      ? lastSlotIdx - Math.floor((start.x - rowBox.left) / cellWidth)
-      : Math.floor((start.x - rowBox.left) / cellWidth)
+    startIdx = endIdx = getClampedSlotAtX(rowBox, start.x, rtl, slots)
 
     if (isCurrentRow) {
       if (currentSlot < startIdx) startIdx = currentSlot
