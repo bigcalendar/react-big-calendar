@@ -2,6 +2,7 @@ import {
   isSelected,
   slotWidth,
   getSlotAtX,
+  getClampedSlotAtX,
   pointInBox,
   dateCellSelection,
 } from '../../src/utils/selection'
@@ -72,6 +73,21 @@ describe('getSlotAtX', () => {
   })
 })
 
+describe('getClampedSlotAtX', () => {
+  const rowBox = { left: 100, right: 800 }
+
+  test.each([
+    [false, 99, 0],
+    [false, 800, 6],
+    [false, 900, 6],
+    [true, 99, 6],
+    [true, 800, 0],
+    [true, 900, 0],
+  ])('returns a valid edge slot with rtl=%s and x=%s', (rtl, x, slot) => {
+    expect(getClampedSlotAtX(rowBox, x, rtl, 7)).toBe(slot)
+  })
+})
+
 describe('pointInBox', () => {
   const box = { top: 10, bottom: 90, left: 20, right: 80 }
 
@@ -136,6 +152,40 @@ describe('dateCellSelection', () => {
     const result = dateCellSelection(start, rowBox, box, slots, false)
     expect(result.startIdx).toBeLessThanOrEqual(result.endIdx)
   })
+
+  test.each([
+    [false, -100, 0, 3],
+    [false, 800, 3, 6],
+    [true, -100, 3, 6],
+    [true, 800, 0, 3],
+  ])(
+    'keeps a drag ending outside the row in range (rtl=%s, x=%s)',
+    (rtl, x, startIdx, endIdx) => {
+      const start = { x: 350, y: 15 }
+      const box = { x, y: 15, top: 15, bottom: 15 }
+
+      expect(dateCellSelection(start, rowBox, box, slots, rtl)).toEqual({
+        startIdx,
+        endIdx,
+      })
+    }
+  )
+
+  test.each([
+    [false, 6],
+    [true, 0],
+  ])(
+    'uses the rightmost cell when a drag starts at the edge (rtl=%s)',
+    (rtl, slot) => {
+      const start = { x: 700, y: 15 }
+      const box = { ...start, top: 15, bottom: 15 }
+
+      expect(dateCellSelection(start, rowBox, box, slots, rtl)).toEqual({
+        startIdx: slot,
+        endIdx: slot,
+      })
+    }
+  )
 
   test('returns -1/-1 when box is outside the row entirely', () => {
     const start = { x: 350, y: 100 } // far below

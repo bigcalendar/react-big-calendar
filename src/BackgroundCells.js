@@ -3,7 +3,11 @@ import PropTypes from 'prop-types'
 import clsx from 'clsx'
 
 import { notify } from './utils/helpers'
-import { dateCellSelection, getSlotAtX, pointInBox } from './utils/selection'
+import {
+  dateCellSelection,
+  getClampedSlotAtX,
+  pointInBox,
+} from './utils/selection'
 import Selection, { getBoundsForNode, isEvent, isShowMore } from './Selection'
 
 class BackgroundCells extends React.Component {
@@ -82,7 +86,12 @@ class BackgroundCells extends React.Component {
         let { range, rtl } = this.props
 
         if (pointInBox(rowBox, point)) {
-          let currentCell = getSlotAtX(rowBox, point.x, rtl, range.length)
+          let currentCell = getClampedSlotAtX(
+            rowBox,
+            point.x,
+            rtl,
+            range.length
+          )
 
           this._selectSlot({
             startIdx: currentCell,
