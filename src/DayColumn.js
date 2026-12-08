@@ -38,15 +38,11 @@ class DayColumn extends React.Component {
     this.clearTimeIndicatorInterval()
   }
 
-  UNSAFE_componentWillReceiveProps(nextProps) {
-    if (nextProps.selectable && !this.props.selectable) this._selectable()
-    if (!nextProps.selectable && this.props.selectable)
+  componentDidUpdate(prevProps, prevState) {
+    if (this.props.selectable && !prevProps.selectable) this._selectable()
+    if (!this.props.selectable && prevProps.selectable)
       this._teardownSelectable()
 
-    this.slotMetrics = this.slotMetrics.update(nextProps)
-  }
-
-  componentDidUpdate(prevProps, prevState) {
     const { getNow, isNow, localizer, date, min, max } = this.props
     const getNowChanged = localizer.neq(prevProps.getNow(), getNow(), 'minutes')
 
@@ -114,15 +110,28 @@ class DayColumn extends React.Component {
       accessors,
       localizer,
       getters: { dayProp, ...getters },
-      components: { eventContainerWrapper: EventContainer, ...components },
+      components: {
+        eventContainerWrapper: EventContainer,
+        timeIndicatorWrapper: TimeIndicatorWrapper,
+        ...components
+      },
     } = this.props
+
+    this.slotMetrics = this.slotMetrics.update(this.props)
 
     let { slotMetrics } = this
     let { selecting, top, height, startDate, endDate } = this.state
 
     let selectDates = { start: startDate, end: endDate }
 
-    const { className, style } = dayProp(max)
+    const { className, style } = dayProp(max, resource)
+
+    const timeIndicatorProps = {
+      className: 'rbc-current-time-indicator',
+      style: {
+        top: `${this.state.timeIndicatorPosition}%`,
+      },
+    }
 
     const DayColumnWrapperComponent =
       components.dayColumnWrapper || DayColumnWrapper
@@ -141,6 +150,7 @@ class DayColumn extends React.Component {
           selecting && 'rbc-slot-selecting'
         )}
         slotMetrics={slotMetrics}
+        resource={resource}
       >
         {slotMetrics.groups.map((grp, idx) => (
           <TimeSlotGroup
@@ -174,10 +184,9 @@ class DayColumn extends React.Component {
           </div>
         )}
         {isNow && this.intervalTriggered && (
-          <div
-            className="rbc-current-time-indicator"
-            style={{ top: `${this.state.timeIndicatorPosition}%` }}
-          />
+          <TimeIndicatorWrapper {...timeIndicatorProps}>
+            <div {...timeIndicatorProps} />
+          </TimeIndicatorWrapper>
         )}
       </DayColumnWrapperComponent>
     )
@@ -211,6 +220,7 @@ class DayColumn extends React.Component {
     return styledEvents.map(({ event, style }, idx) => {
       let end = accessors.end(event)
       let start = accessors.start(event)
+      let key = accessors.eventId(event) ?? 'evt_' + idx
       let format = 'eventTimeRangeFormat'
       let label
 
@@ -231,15 +241,27 @@ class DayColumn extends React.Component {
           style={style}
           event={event}
           label={label}
-          key={'evt_' + idx}
+          key={key}
           getters={getters}
           rtl={rtl}
           components={components}
           continuesPrior={continuesPrior}
           continuesAfter={continuesAfter}
           accessors={accessors}
+          resource={this.props.resource}
           selected={isSelected(event, selected)}
-          onClick={(e) => this._select(event, e)}
+          onClick={(e) =>
+            this._select(
+              {
+                ...event,
+                ...(this.props.resource && {
+                  sourceResource: this.props.resource,
+                }),
+                ...(isBackgroundEvent && { isBackgroundEvent: true }),
+              },
+              e
+            )
+          }
           onDoubleClick={(e) => this._doubleClick(event, e)}
           isBackgroundEvent={isBackgroundEvent}
           onKeyPress={(e) => this._keyPress(event, e)}

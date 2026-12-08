@@ -60,7 +60,7 @@ export default function (globalize) {
       const weekData = cldr.get('supplemental').weekData
       const firstDay = weekData.firstDay[territory || '001']
       return days.indexOf(firstDay)
-    } catch (e) {
+    } catch {
       if (process.env.NODE_ENV !== 'production') {
         console.error(
           'Failed to accurately determine first day of the week.' +

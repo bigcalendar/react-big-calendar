@@ -1,5 +1,6 @@
 import React from 'react'
-import { action } from '@storybook/addon-actions'
+import { action } from 'storybook/actions'
+import CustomDayColumnWrapper from './CustomDayColumnWrapper'
 
 const customComponents = {
   dateCellWrapper: (dateCellWrapperProps) => {
@@ -27,6 +28,7 @@ const customComponents = {
       </div>
     )
   },
+  dayColumnWrapper: CustomDayColumnWrapper,
   timeSlotWrapper: (timeSlotWrapperProps) => {
     // Show different styles at arbitrary time
     const hasCustomInfo = timeSlotWrapperProps.value
@@ -76,6 +78,41 @@ const customComponents = {
         style={{ backgroundColor: 'gray' }}
       >
         {timeGutterWrapperProps.children}
+      </div>
+    )
+  },
+  showMore: (showMoreProps) => {
+    return (
+      <button
+        id="my-custom-show-more"
+        style={{ border: '4px solid red', cursor: 'pointer' }}
+        onClick={() => {
+          console.log('showMoreProps', showMoreProps)
+          window.alert(`
+            Clicked ${showMoreProps.slotDate
+              .toISOString()
+              .substr(0, 10)} with ${
+            showMoreProps.remainingEvents.length
+          } remaining events.
+            Open the console for the full set of props.
+          `)
+        }}
+      >
+        {showMoreProps.count} more!
+      </button>
+    )
+  },
+  timeIndicatorWrapper: (timeIndicatorWrapperProps) => {
+    return (
+      <div
+        {...timeIndicatorWrapperProps}
+        style={{
+          ...timeIndicatorWrapperProps.style,
+          backgroundColor: 'red',
+          height: '2px',
+        }}
+      >
+        Time Ex
       </div>
     )
   },

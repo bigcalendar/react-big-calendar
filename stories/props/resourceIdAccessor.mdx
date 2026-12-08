@@ -1,10 +1,11 @@
-import { Canvas, Story } from '@storybook/addon-docs'
+import { Canvas } from '@storybook/addon-docs/blocks'
 import LinkTo from '@storybook/addon-links/react'
+import * as Stories from './resourceIdAccessor.stories'
 
 # resourceIdAccessor
 
 - type: `string | function (resource: Object) => string | number // must be unique`
 
-Provides a unique identifier for each resource in the <LinkTo kind="props" story="resources">resources</LinkTo> array
+Provides a unique identifier, or an array of unique identifiers, for each resource in the <LinkTo kind="props" story="resources">resources</LinkTo> array
 
-<Story id="props--resource-id-accessor" />
+<Canvas of={Stories.ResourceIdAccessor} meta={Stories} />

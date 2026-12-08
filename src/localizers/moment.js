@@ -55,15 +55,15 @@ export default function (moment) {
 
   function getTimezoneOffset(date) {
     // ensures this gets cast to timezone
-    return moment(date)
-      .toDate()
-      .getTimezoneOffset()
+    return moment(date).toDate().getTimezoneOffset()
   }
 
   function getDstOffset(start, end) {
     // convert to moment, in case
-    const st = moment(start)
-    const ed = moment(end)
+    // Calculate the offset in the timezone of the Events (local)
+    // not in the timezone of the calendar (moment.tz)
+    const st = moment(start).local()
+    const ed = moment(end).local()
     // if not using moment timezone
     if (!moment.tz) {
       return st.toDate().getTimezoneOffset() - ed.toDate().getTimezoneOffset()
@@ -275,6 +275,13 @@ export default function (moment) {
     return mEnd.isSameOrAfter(mLast, 'minutes')
   }
 
+  function daySpan(start, end) {
+    const mStart = moment(start)
+    const mEnd = moment(end)
+    const dur = moment.duration(mEnd.diff(mStart))
+    return dur.days()
+  }
+
   // These two are used by eventLevels
   function sortEvents({
     evtA: { start: aStart, end: aEnd, allDay: aAllDay },
@@ -282,13 +289,13 @@ export default function (moment) {
   }) {
     const startSort = +startOf(aStart, 'day') - +startOf(bStart, 'day')
 
-    const durA = diff(aStart, ceil(aEnd, 'day'), 'day')
+    const durA = daySpan(aStart, aEnd)
 
-    const durB = diff(bStart, ceil(bEnd, 'day'), 'day')
+    const durB = daySpan(bStart, bEnd)
 
     return (
       startSort || // sort by start Day first
-      Math.max(durB, 1) - Math.max(durA, 1) || // events spanning multiple days go first
+      durB - durA || // events spanning multiple days go first
       !!bAllDay - !!aAllDay || // then allDay single day events
       +aStart - +bStart || // then sort by start time *don't need moment conversion here
       +aEnd - +bEnd // then sort by end time *don't need moment conversion here either
@@ -314,13 +321,10 @@ export default function (moment) {
     return startsBeforeEnd && endsAfterStart
   }
 
-  // moment treats 'day' and 'date' equality very different
-  // moment(date1).isSame(date2, 'day') would test that they were both the same day of the week
-  // moment(date1).isSame(date2, 'date') would test that they were both the same date of the month of the year
   function isSameDate(date1, date2) {
     const dt = moment(date1)
     const dt2 = moment(date2)
-    return dt.isSame(dt2, 'date')
+    return dt.isSame(dt2, 'day')
   }
 
   /**
@@ -384,6 +388,7 @@ export default function (moment) {
     sortEvents,
     inEventRange,
     isSameDate,
+    daySpan,
     browserTZOffset,
   })
 }

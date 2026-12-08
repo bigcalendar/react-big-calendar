@@ -1,32 +1,41 @@
+import clsx from 'clsx'
 import PropTypes from 'prop-types'
 import React from 'react'
 import { uncontrollable } from 'uncontrollable'
-import clsx from 'clsx'
 import {
   accessor,
+  views as componentViews,
   dateFormat,
   dateRangeFormat,
   DayLayoutAlgorithmPropType,
-  views as componentViews,
 } from './utils/propTypes'
 
-import { notify } from './utils/helpers'
-import { navigate, views } from './utils/constants'
 import { mergeWithDefaults } from './localizer'
+import NoopWrapper from './NoopWrapper'
+import Toolbar from './Toolbar'
+import { navigate, views } from './utils/constants'
+import { notify } from './utils/helpers'
 import message from './utils/messages'
 import moveDate from './utils/move'
 import VIEWS from './Views'
-import Toolbar from './Toolbar'
-import NoopWrapper from './NoopWrapper'
 
-import omit from 'lodash/omit'
 import defaults from 'lodash/defaults'
-import transform from 'lodash/transform'
 import mapValues from 'lodash/mapValues'
+import omit from 'lodash/omit'
+import transform from 'lodash/transform'
 import { wrapAccessor } from './utils/accessors'
 
 function viewNames(_views) {
-  return !Array.isArray(_views) ? Object.keys(_views) : _views
+  if (Array.isArray(_views)) {
+    return _views
+  }
+  const views = []
+  for (const [key, value] of Object.entries(_views)) {
+    if (value) {
+      views.push(key)
+    }
+  }
+  return views
 }
 
 function isValidView(view, { views: _views }) {
@@ -47,7 +56,7 @@ class Calendar extends React.Component {
      * const localizer = globalizeLocalizer(globalize)
      * ```
      * moment
-     * ```js
+     * ``js
      * import {momentLocalizer} from 'react-big-calendar'
      * import moment from 'moment'
      * // and, for optional time zone support
@@ -217,6 +226,17 @@ class Calendar extends React.Component {
     endAccessor: accessor,
 
     /**
+     * The id of the event. Must resolve to a string or number. Used as the key for the event in the DOM. If not provided, the event will be given a key of 'evt\_{index}'.
+     *
+     * ```js
+     * string | number | (event: Object) => string | number
+     * ```
+     *
+     * @type {(func|string)}
+     */
+    eventIdAccessor: accessor,
+
+    /**
      * Returns the id of the `resource` that the event is a member of. This
      * id should match at least one resource in the `resources` array.
      *
@@ -237,7 +257,7 @@ class Calendar extends React.Component {
     resources: PropTypes.arrayOf(PropTypes.object),
 
     /**
-     * Provides a unique identifier for each resource in the `resources` array
+     * Provides a unique identifier, or an array of unique identifiers, for each resource in the `resources` array
      *
      * ```js
      * string | (resource: Object) => any
@@ -569,7 +589,7 @@ class Calendar extends React.Component {
      * Optionally provide a function that returns an object of props to be applied
      * to the time-slot group node. Useful to dynamically change the sizing of time nodes.
      * ```js
-     * () => { style?: Object }
+     * (group: Date[]) => { style?: Object }
      * ```
      */
     slotGroupPropGetter: PropTypes.func,
@@ -595,6 +615,15 @@ class Calendar extends React.Component {
     showMultiDayTimes: PropTypes.bool,
 
     /**
+     * Determines a maximum amount of rows of events to display in the all day
+     * section for Week and Day views, will display `showMore` button if
+     * events excede this number.
+     *
+     * Defaults to `Infinity`
+     */
+    allDayMaxRows: PropTypes.number,
+
+    /**
      * Constrains the minimum _time_ of the Day and Week views.
      */
     min: PropTypes.instanceOf(Date),
@@ -613,6 +642,13 @@ class Calendar extends React.Component {
      * Determines whether the scroll pane is automatically scrolled down or not.
      */
     enableAutoScroll: PropTypes.bool,
+
+    /**
+     * Determines the layout of resource groups in the calendar.
+     * When `true`, resources will be grouped by date in the week view.
+     * When `false`, resources will be grouped by week.
+     */
+    resourceGroupingLayout: PropTypes.bool,
 
     /**
      * Specify a specific culture code for the Calendar.
@@ -731,7 +767,9 @@ class Calendar extends React.Component {
      *   timeSlotWrapper: MyTimeSlotWrapper,
      *   timeGutterHeader: MyTimeGutterWrapper,
      *   timeGutterWrapper: MyTimeGutterWrapper,
+     *   timeIndicatorWrapper: MyTimeIndicatorWrapper,
      *   resourceHeader: MyResourceHeader,
+     *   showMore: MyShowMoreEvent,
      *   toolbar: MyToolbar,
      *   agenda: {
      *   	 event: MyAgendaEvent, // with the agenda view use a different component to render events
@@ -764,7 +802,9 @@ class Calendar extends React.Component {
       timeSlotWrapper: PropTypes.elementType,
       timeGutterHeader: PropTypes.elementType,
       timeGutterWrapper: PropTypes.elementType,
+      timeIndicatorWrapper: PropTypes.elementType,
       resourceHeader: PropTypes.elementType,
+      showMore: PropTypes.elementType,
 
       toolbar: PropTypes.elementType,
 
@@ -856,6 +896,7 @@ class Calendar extends React.Component {
     views: [views.MONTH, views.WEEK, views.DAY, views.AGENDA],
     step: 30,
     length: 30,
+    allDayMaxRows: Infinity,
 
     doShowMoreDrillDown: true,
     drilldownView: views.DAY,
@@ -869,6 +910,8 @@ class Calendar extends React.Component {
 
     resourceIdAccessor: 'id',
     resourceTitleAccessor: 'title',
+
+    eventIdAccessor: 'id',
 
     longPressThreshold: 250,
     getNow: () => new Date(),
@@ -895,6 +938,7 @@ class Calendar extends React.Component {
     resourceAccessor,
     resourceIdAccessor,
     resourceTitleAccessor,
+    eventIdAccessor,
     eventPropGetter,
     backgroundEventPropGetter,
     slotPropGetter,
@@ -933,6 +977,7 @@ class Calendar extends React.Component {
         weekWrapper: NoopWrapper,
         timeSlotWrapper: NoopWrapper,
         timeGutterWrapper: NoopWrapper,
+        timeIndicatorWrapper: NoopWrapper,
       }),
       accessors: {
         start: wrapAccessor(startAccessor),
@@ -943,6 +988,7 @@ class Calendar extends React.Component {
         resource: wrapAccessor(resourceAccessor),
         resourceId: wrapAccessor(resourceIdAccessor),
         resourceTitle: wrapAccessor(resourceTitleAccessor),
+        eventId: wrapAccessor(eventIdAccessor),
       },
     }
   }
@@ -987,6 +1033,7 @@ class Calendar extends React.Component {
       toolbar,
       events,
       backgroundEvents,
+      resourceGroupingLayout,
       style,
       className,
       elementProps,
@@ -1050,6 +1097,7 @@ class Calendar extends React.Component {
           onSelectSlot={this.handleSelectSlot}
           onShowMore={onShowMore}
           doShowMoreDrillDown={doShowMoreDrillDown}
+          resourceGroupingLayout={resourceGroupingLayout}
         />
       </div>
     )

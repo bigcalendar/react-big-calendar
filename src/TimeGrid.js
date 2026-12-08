@@ -1,18 +1,21 @@
-import React, { Component, createRef } from 'react'
-import PropTypes from 'prop-types'
 import clsx from 'clsx'
 import * as animationFrame from 'dom-helpers/animationFrame'
 import memoize from 'memoize-one'
+import PropTypes from 'prop-types'
+import React, { Component, createRef } from 'react'
 
-import DayColumn from './DayColumn'
-import TimeGutter from './TimeGutter'
-
+import getPosition from 'dom-helpers/position'
 import getWidth from 'dom-helpers/width'
+import DayColumn from './DayColumn'
+import PopOverlay from './PopOverlay'
 import TimeGridHeader from './TimeGridHeader'
-import { notify } from './utils/helpers'
+import TimeGridHeaderResources from './TimeGridHeaderResources'
+import TimeGutter from './TimeGutter'
+import { views } from './utils/constants'
 import { inRange, sortEvents } from './utils/eventLevels'
-import Resources from './utils/Resources'
+import { notify } from './utils/helpers'
 import { DayLayoutAlgorithmPropType } from './utils/propTypes'
+import Resources from './utils/Resources'
 
 export default class TimeGrid extends Component {
   constructor(props) {
@@ -22,6 +25,7 @@ export default class TimeGrid extends Component {
 
     this.scrollRef = React.createRef()
     this.contentRef = React.createRef()
+    this.containerRef = React.createRef()
     this._scrollRatio = null
     this.gutterRef = createRef()
   }
@@ -67,10 +71,48 @@ export default class TimeGrid extends Component {
     this.applyScroll()
   }
 
-  handleSelectAlldayEvent = (...args) => {
+  handleKeyPressEvent = (...args) => {
+    this.clearSelection()
+    notify(this.props.onKeyPressEvent, args)
+  }
+
+  handleSelectEvent = (...args) => {
     //cancel any pending selections so only the event click goes through.
     this.clearSelection()
     notify(this.props.onSelectEvent, args)
+  }
+
+  handleDoubleClickEvent = (...args) => {
+    this.clearSelection()
+    notify(this.props.onDoubleClickEvent, args)
+  }
+
+  handleShowMore = (events, date, cell, slot, target) => {
+    const {
+      popup,
+      onDrillDown,
+      onShowMore,
+      getDrilldownView,
+      doShowMoreDrillDown,
+    } = this.props
+    this.clearSelection()
+
+    if (popup) {
+      let position = getPosition(cell, this.containerRef.current)
+
+      this.setState({
+        overlay: {
+          date,
+          events,
+          position: { ...position, width: '200px' },
+          target,
+        },
+      })
+    } else if (doShowMoreDrillDown) {
+      notify(onDrillDown, [date, getDrilldownView(date) || views.DAY])
+    }
+
+    notify(onShowMore, [events, date, slot])
   }
 
   handleSelectAllDaySlot = (slots, slotInfo) => {
@@ -89,54 +131,157 @@ export default class TimeGrid extends Component {
     })
   }
 
+  renderDayColumn(
+    date,
+    id,
+    resource,
+    groupedEvents,
+    groupedBackgroundEvents,
+    localizer,
+    accessors,
+    components,
+    dayLayoutAlgorithm,
+    now
+  ) {
+    let { min, max } = this.props
+
+    let daysEvents = (groupedEvents.get(id) || []).filter((event) =>
+      localizer.inRange(
+        date,
+        accessors.start(event),
+        accessors.end(event),
+        'day'
+      )
+    )
+
+    let daysBackgroundEvents = (groupedBackgroundEvents.get(id) || []).filter(
+      (event) =>
+        localizer.inRange(
+          date,
+          accessors.start(event),
+          accessors.end(event),
+          'day'
+        )
+    )
+
+    return (
+      <DayColumn
+        {...this.props}
+        localizer={localizer}
+        min={localizer.merge(date, min)}
+        max={localizer.merge(date, max)}
+        resource={resource && id}
+        components={components}
+        isNow={localizer.isSameDate(date, now)}
+        key={`${id}-${date}`}
+        date={date}
+        events={daysEvents}
+        backgroundEvents={daysBackgroundEvents}
+        dayLayoutAlgorithm={dayLayoutAlgorithm}
+      />
+    )
+  }
+
+  renderResourcesFirst(
+    range,
+    resources,
+    groupedEvents,
+    groupedBackgroundEvents,
+    localizer,
+    accessors,
+    now,
+    components,
+    dayLayoutAlgorithm
+  ) {
+    return resources.map(([id, resource]) =>
+      range.map((date) =>
+        this.renderDayColumn(
+          date,
+          id,
+          resource,
+          groupedEvents,
+          groupedBackgroundEvents,
+          localizer,
+          accessors,
+          components,
+          dayLayoutAlgorithm,
+          now
+        )
+      )
+    )
+  }
+
+  renderRangeFirst(
+    range,
+    resources,
+    groupedEvents,
+    groupedBackgroundEvents,
+    localizer,
+    accessors,
+    now,
+    components,
+    dayLayoutAlgorithm
+  ) {
+    return range.map((date) => (
+      <div style={{ display: 'flex', minHeight: '100%', flex: 1 }} key={date}>
+        {resources.map(([id, resource]) => (
+          <div style={{ flex: 1 }} key={accessors.resourceId(resource)}>
+            {this.renderDayColumn(
+              date,
+              id,
+              resource,
+              groupedEvents,
+              groupedBackgroundEvents,
+              localizer,
+              accessors,
+              components,
+              dayLayoutAlgorithm,
+              now
+            )}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+
   renderEvents(range, events, backgroundEvents, now) {
-    let { min, max, components, accessors, localizer, dayLayoutAlgorithm } =
-      this.props
+    let {
+      accessors,
+      localizer,
+      resourceGroupingLayout,
+      components,
+      dayLayoutAlgorithm,
+    } = this.props
 
     const resources = this.memoizedResources(this.props.resources, accessors)
     const groupedEvents = resources.groupEvents(events)
     const groupedBackgroundEvents = resources.groupEvents(backgroundEvents)
 
-    return resources.map(([id, resource], i) =>
-      range.map((date, jj) => {
-        let daysEvents = (groupedEvents.get(id) || []).filter((event) =>
-          localizer.inRange(
-            date,
-            accessors.start(event),
-            accessors.end(event),
-            'day'
-          )
-        )
-
-        let daysBackgroundEvents = (
-          groupedBackgroundEvents.get(id) || []
-        ).filter((event) =>
-          localizer.inRange(
-            date,
-            accessors.start(event),
-            accessors.end(event),
-            'day'
-          )
-        )
-
-        return (
-          <DayColumn
-            {...this.props}
-            localizer={localizer}
-            min={localizer.merge(date, min)}
-            max={localizer.merge(date, max)}
-            resource={resource && id}
-            components={components}
-            isNow={localizer.isSameDate(date, now)}
-            key={i + '-' + jj}
-            date={date}
-            events={daysEvents}
-            backgroundEvents={daysBackgroundEvents}
-            dayLayoutAlgorithm={dayLayoutAlgorithm}
-          />
-        )
-      })
-    )
+    if (!resourceGroupingLayout) {
+      return this.renderResourcesFirst(
+        range,
+        resources,
+        groupedEvents,
+        groupedBackgroundEvents,
+        localizer,
+        accessors,
+        now,
+        components,
+        dayLayoutAlgorithm
+      )
+    } else {
+      return this.renderRangeFirst(
+        range,
+        resources,
+        groupedEvents,
+        groupedBackgroundEvents,
+        localizer,
+        accessors,
+        now,
+        components,
+        dayLayoutAlgorithm
+      )
+    }
   }
 
   render() {
@@ -158,6 +303,7 @@ export default class TimeGrid extends Component {
       showMultiDayTimes,
       longPressThreshold,
       resizable,
+      resourceGroupingLayout,
     } = this.props
 
     width = width || this.state.gutterWidth
@@ -196,37 +342,49 @@ export default class TimeGrid extends Component {
 
     allDayEvents.sort((a, b) => sortEvents(a, b, accessors, localizer))
 
+    const headerProps = {
+      range,
+      events: allDayEvents,
+      width,
+      rtl,
+      getNow,
+      localizer,
+      selected,
+      allDayMaxRows: this.props.showAllEvents
+        ? Infinity
+        : this.props.allDayMaxRows ?? Infinity,
+      resources: this.memoizedResources(resources, accessors),
+      selectable: this.props.selectable,
+      accessors,
+      getters,
+      components,
+      scrollRef: this.scrollRef,
+      isOverflowing: this.state.isOverflowing,
+      longPressThreshold,
+      onSelectSlot: this.handleSelectAllDaySlot,
+      onSelectEvent: this.handleSelectEvent,
+      onShowMore: this.handleShowMore,
+      onDoubleClickEvent: this.props.onDoubleClickEvent,
+      onKeyPressEvent: this.props.onKeyPressEvent,
+      onDrillDown: this.props.onDrillDown,
+      getDrilldownView: this.props.getDrilldownView,
+      resizable,
+    }
+
     return (
       <div
         className={clsx(
           'rbc-time-view',
           resources && 'rbc-time-view-resources'
         )}
+        ref={this.containerRef}
       >
-        <TimeGridHeader
-          range={range}
-          events={allDayEvents}
-          width={width}
-          rtl={rtl}
-          getNow={getNow}
-          localizer={localizer}
-          selected={selected}
-          resources={this.memoizedResources(resources, accessors)}
-          selectable={this.props.selectable}
-          accessors={accessors}
-          getters={getters}
-          components={components}
-          scrollRef={this.scrollRef}
-          isOverflowing={this.state.isOverflowing}
-          longPressThreshold={longPressThreshold}
-          onSelectSlot={this.handleSelectAllDaySlot}
-          onSelectEvent={this.handleSelectAlldayEvent}
-          onDoubleClickEvent={this.props.onDoubleClickEvent}
-          onKeyPressEvent={this.props.onKeyPressEvent}
-          onDrillDown={this.props.onDrillDown}
-          getDrilldownView={this.props.getDrilldownView}
-          resizable={resizable}
-        />
+        {resources && resources.length > 1 && resourceGroupingLayout ? (
+          <TimeGridHeaderResources {...headerProps} />
+        ) : (
+          <TimeGridHeader {...headerProps} />
+        )}
+        {this.props.popup && this.renderOverlay()}
         <div
           ref={this.contentRef}
           className="rbc-time-content"
@@ -256,6 +414,47 @@ export default class TimeGrid extends Component {
     )
   }
 
+  renderOverlay() {
+    let overlay = this.state?.overlay ?? {}
+    let {
+      accessors,
+      localizer,
+      components,
+      getters,
+      selected,
+      popupOffset,
+      handleDragStart,
+    } = this.props
+
+    const onHide = () => this.setState({ overlay: null })
+
+    return (
+      <PopOverlay
+        overlay={overlay}
+        accessors={accessors}
+        localizer={localizer}
+        components={components}
+        getters={getters}
+        selected={selected}
+        popupOffset={popupOffset}
+        ref={this.containerRef}
+        handleKeyPressEvent={this.handleKeyPressEvent}
+        handleSelectEvent={this.handleSelectEvent}
+        handleDoubleClickEvent={this.handleDoubleClickEvent}
+        handleDragStart={handleDragStart}
+        show={!!overlay.position}
+        overlayDisplay={this.overlayDisplay}
+        onHide={onHide}
+      />
+    )
+  }
+
+  overlayDisplay = () => {
+    this.setState({
+      overlay: null,
+    })
+  }
+
   clearSelection() {
     clearTimeout(this._selectTimer)
     this._pendingSelection = []
@@ -267,7 +466,9 @@ export default class TimeGrid extends Component {
     }
     this.measureGutterAnimationFrameRequest = window.requestAnimationFrame(
       () => {
-        const width = getWidth(this.gutterRef?.current)
+        const width = this.gutterRef?.current
+          ? getWidth(this.gutterRef.current)
+          : undefined
 
         if (width && this.state.gutterWidth !== width) {
           this.setState({ gutterWidth: width })
@@ -289,7 +490,11 @@ export default class TimeGrid extends Component {
   calculateScroll(props = this.props) {
     const { min, max, scrollToTime, localizer } = props
 
-    const diffMillis = scrollToTime - localizer.startOf(scrollToTime, 'day')
+    const diffMillis = localizer.diff(
+      localizer.merge(scrollToTime, min),
+      scrollToTime,
+      'milliseconds'
+    )
     const totalMillis = localizer.diff(min, max, 'milliseconds')
 
     this._scrollRatio = diffMillis / totalMillis
@@ -299,6 +504,8 @@ export default class TimeGrid extends Component {
     if (this._updatingOverflow) return
 
     const content = this.contentRef.current
+
+    if (!content?.scrollHeight) return
     let isOverflowing = content.scrollHeight > content.clientHeight
 
     if (this.state.isOverflowing !== isOverflowing) {
@@ -318,6 +525,8 @@ TimeGrid.propTypes = {
   events: PropTypes.array.isRequired,
   backgroundEvents: PropTypes.array.isRequired,
   resources: PropTypes.array,
+
+  resourceGroupingLayout: PropTypes.bool,
 
   step: PropTypes.number,
   timeslots: PropTypes.number,
@@ -339,6 +548,8 @@ TimeGrid.propTypes = {
   getters: PropTypes.object.isRequired,
   localizer: PropTypes.object.isRequired,
 
+  allDayMaxRows: PropTypes.number,
+
   selected: PropTypes.object,
   selectable: PropTypes.oneOf([true, false, 'ignoreEvents']),
   longPressThreshold: PropTypes.number,
@@ -348,15 +559,32 @@ TimeGrid.propTypes = {
   onSelectEnd: PropTypes.func,
   onSelectStart: PropTypes.func,
   onSelectEvent: PropTypes.func,
+  onShowMore: PropTypes.func,
   onDoubleClickEvent: PropTypes.func,
   onKeyPressEvent: PropTypes.func,
   onDrillDown: PropTypes.func,
   getDrilldownView: PropTypes.func.isRequired,
 
   dayLayoutAlgorithm: DayLayoutAlgorithmPropType,
+
+  showAllEvents: PropTypes.bool,
+  doShowMoreDrillDown: PropTypes.bool,
+
+  popup: PropTypes.bool,
+  handleDragStart: PropTypes.func,
+
+  popupOffset: PropTypes.oneOfType([
+    PropTypes.number,
+    PropTypes.shape({
+      x: PropTypes.number,
+      y: PropTypes.number,
+    }),
+  ]),
 }
 
 TimeGrid.defaultProps = {
   step: 30,
   timeslots: 2,
+  // To be compatible with old versions, default as `false`.
+  resourceGroupingLayout: false,
 }

@@ -1,5 +1,6 @@
-import { Canvas, Story } from '@storybook/addon-docs'
+import { Canvas } from '@storybook/addon-docs/blocks'
 import LinkTo from '@storybook/addon-links/react'
+import * as Stories from './messages.stories'
 
 # messages
 
@@ -7,7 +8,7 @@ import LinkTo from '@storybook/addon-links/react'
 
 String messages used throughout the component, override to provide localizations for button text, `title` attributes and more.
 
-defualts
+defaults
 
 ```js
 {
@@ -27,11 +28,13 @@ defualts
   agenda: 'Agenda',
 
   noEventsInRange: 'There are no events in this range.',
-
-  showMore: total => `+${total} more`,
+  /**
+   * params {total} count of remaining events 
+   * params {remainingEvents} remaining events 
+   * params {events} all events in day
+   */
+  showMore: (total, remainingEvents, events) => `+${total} más`,
 }
 ```
 
-<Canvas>
-  <Story id="props--messages" />
-</Canvas>
+<Canvas of={Stories.Messages} meta={Stories} />

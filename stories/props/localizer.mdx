@@ -1,5 +1,6 @@
-import { Canvas, Story } from '@storybook/addon-docs'
+import { Canvas } from '@storybook/addon-docs/blocks'
 import LinkTo from '@storybook/addon-links/react'
+import * as Stories from './localizer.stories'
 
 # localizer
 
@@ -8,24 +9,33 @@ import LinkTo from '@storybook/addon-links/react'
 The localizer used for **formatting dates** and times according to the <LinkTo kind="props" story="formats">formats</LinkTo> and <LinkTo kind="props" story="culture">culture</LinkTo>. To format buttons and messaging use the <LinkTo kind="props" story="messages">messages</LinkTo> prop.
 
 ```js
+// When using `Day.js`
+import { dayjsLocalizer } from 'react-big-calendar'
+import dayjs from 'dayjs'
+// and, for optional time zone support
+import timezone from 'dayjs/plugin/timezone'
+
+dayjs.extend(timezone)
+// end optional time zone support
+
+// Note that the dayjsLocalizer extends Day.js with the following plugins:
+// - IsBetween
+// - IsSameOrAfter
+// - IsSameOrBefore
+// - LocaleData
+// - LocalizedFormat
+// - MinMax
+// - UTC
+
+const localizer = dayjsLocalizer(dayjs)
+```
+
+```js
 // When using `Globalize`
 import { globalizeLocalizer } from 'react-big-calendar'
 import globalize from 'globalize'
 
 const localizer = globalizeLocalizer(globalize)
-```
-
-```js
-// When using `moment`
-import { momentLocalizer } from 'react-big-calendar'
-import moment from 'moment'
-// and, for optional time zone support
-import 'moment-timezone'
-
-moment.tz.setDefault('America/Los_Angeles')
-// end optional time zone support
-
-const localizer = momentLocalizer(moment)
 ```
 
 ```js
@@ -45,11 +55,22 @@ Settings.defaultZone = 'America/Los_Angeles'
 const localizer = luxonLocalizer(DateTime, { firstDayOfWeek: 7 })
 ```
 
+```js
+// When using `moment`
+import { momentLocalizer } from 'react-big-calendar'
+import moment from 'moment'
+// and, for optional time zone support
+import 'moment-timezone'
+
+moment.tz.setDefault('America/Los_Angeles')
+// end optional time zone support
+
+const localizer = momentLocalizer(moment)
+```
+
 See the <LinkTo kind="examples" story="example-5">Localization Example</LinkTo> for another example of combining `rtl`, `localizer`, `culture` and `messages`.
 
-<Canvas>
-  <Story id="props--localizer" />
-</Canvas>
+<Canvas of={Stories.Localizer} meta={Stories} />
 
 ## More Information
 

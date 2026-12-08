@@ -1,14 +1,13 @@
-import { Canvas, Story } from '@storybook/addon-docs'
+import { Canvas } from '@storybook/addon-docs/blocks'
 import LinkTo from '@storybook/addon-links/react'
+import * as Stories from './dayPropGetter.stories'
 
 # dayPropGetter
 
-- type: `function (date: Date) => {className?: string, style?: Object}`
+- type: `function (date: Date, resourceId?: Any) => {className?: string, style?: Object}`
 
 Optionally provide a function that returns an object of className or style props to be applied to the the day background.
 
 **Caution!** Styles that change layout or position may break the calendar in unexpected ways.
 
-<Canvas>
-  <Story id="props--day-prop-getter" />
-</Canvas>
+<Canvas of={Stories.DayPropGetter} meta={Stories} />

@@ -1,7 +1,8 @@
-@import './variables';
+@use 'sass:color';
+@use './variables' as *;
 
-$active-background: darken($btn-bg, 10%);
-$active-border: darken($btn-border, 12%);
+$active-background: color.adjust($btn-bg, $lightness: -10%);
+$active-border: color.adjust($btn-border, $lightness: -12%);
 
 .rbc-toolbar {
   display: flex;
@@ -12,7 +13,7 @@ $active-border: darken($btn-border, 12%);
   font-size: 16px;
 
   .rbc-toolbar-label {
-    flex-grow:1;
+    flex-grow: 1;
     padding: 0 10px;
     text-align: center;
   }
@@ -26,7 +27,7 @@ $active-border: darken($btn-border, 12%);
     background: none;
     background-image: none;
     border: 1px solid $btn-border;
-    padding: .375rem 1rem;
+    padding: 0.375rem 1rem;
     border-radius: 4px;
     line-height: normal;
     white-space: nowrap;
@@ -34,15 +35,15 @@ $active-border: darken($btn-border, 12%);
     &:active,
     &.rbc-active {
       background-image: none;
-      box-shadow: inset 0 3px 5px rgba(0,0,0,.125);
+      box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
       background-color: $active-background;
       border-color: $active-border;
 
       &:hover,
       &:focus {
         color: $btn-color;
-        background-color: darken($btn-bg, 17%);
-        border-color: darken($btn-border, 25%);
+        background-color: color.adjust($btn-bg, $lightness: -17%);
+        border-color: color.adjust($btn-border, $lightness: -25%);
       }
     }
 
@@ -54,8 +55,9 @@ $active-border: darken($btn-border, 12%);
 
     &:hover {
       color: $btn-color;
+      cursor: pointer;
       background-color: $active-background;
-          border-color: $active-border;
+      border-color: $active-border;
     }
   }
 }
@@ -102,5 +104,11 @@ $active-border: darken($btn-border, 12%);
   & + &,
   & + button {
     margin-left: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .rbc-toolbar {
+    flex-direction: column;
   }
 }

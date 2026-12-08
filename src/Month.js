@@ -16,7 +16,7 @@ import DateContentRow from './DateContentRow'
 import Header from './Header'
 import DateHeader from './DateHeader'
 
-import { inRange, sortEvents } from './utils/eventLevels'
+import { inRange, sortWeekEvents } from './utils/eventLevels'
 
 let eventsForWeek = (evts, start, end, accessors, localizer) =>
   evts.filter((e) => inRange(e, start, end, accessors, localizer))
@@ -40,7 +40,8 @@ class MonthView extends React.Component {
   static getDerivedStateFromProps({ date, localizer }, state) {
     return {
       date,
-      needLimitMeasure: localizer.neq(date, state.date, 'month'),
+      needLimitMeasure:
+        state.needLimitMeasure || localizer.neq(date, state.date, 'month'),
     }
   }
 
@@ -137,7 +138,7 @@ class MonthView extends React.Component {
       localizer
     )
 
-    weeksEvents.sort((a, b) => sortEvents(a, b, accessors, localizer))
+    const sorted = sortWeekEvents(weeksEvents, accessors, localizer)
 
     return (
       <DateContentRow
@@ -148,7 +149,7 @@ class MonthView extends React.Component {
         getNow={getNow}
         date={date}
         range={week}
-        events={weeksEvents}
+        events={sorted}
         maxRows={showAllEvents ? Infinity : rowLimit}
         selected={selected}
         selectable={selectable}
@@ -173,7 +174,7 @@ class MonthView extends React.Component {
 
   readerDateHeading = ({ date, className, ...props }) => {
     let { date: currentDate, getDrilldownView, localizer } = this.props
-    let isOffRange = localizer.neq(date, currentDate, 'month')
+    let isOffRange = localizer.neq(currentDate, date, 'month')
     let isCurrent = localizer.isSameDate(date, currentDate)
     let drilldownView = getDrilldownView(date)
     let label = localizer.format(date, 'dateFormat')

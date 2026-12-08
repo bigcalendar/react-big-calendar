@@ -1,10 +1,16 @@
 import React from 'react'
-import { action } from '@storybook/addon-actions'
+import { action } from 'storybook/actions'
 
 import demoEvents from './resources/events'
 import { Calendar } from '../src'
 
-import { events, Calendar as BaseCalendar, Views } from './helpers'
+import {
+  events,
+  Calendar as BaseCalendar,
+  Views,
+  resourceEvents,
+  resources,
+} from './helpers'
 
 import createEvents from './helpers/createEvents'
 import customComponents from './resources/customComponents'
@@ -12,13 +18,16 @@ import customComponents from './resources/customComponents'
 export default {
   title: 'Additional Examples',
   component: Calendar,
+  decorators: [
+    (Story) => (
+      <div className="height600">
+        <Story />
+      </div>
+    ),
+  ],
 }
 
-const Template = (args) => (
-  <div className="height600">
-    <BaseCalendar {...args} />
-  </div>
-)
+const Template = (args) => <BaseCalendar {...args} />
 
 export const ComplexDayViewLayout = Template.bind({})
 ComplexDayViewLayout.storyName = 'complex day view layout'
@@ -59,6 +68,20 @@ CustomTimeGutterWrapper.args = {
   },
 }
 
+export const CustomTimeIndicatorWrapper = Template.bind({})
+CustomTimeIndicatorWrapper.storyName = 'custom TimeIndicator wrapper'
+CustomTimeIndicatorWrapper.args = {
+  popup: true,
+  events: demoEvents,
+  onSelectEvent: action('event selected'),
+  defaultDate: new Date(2015, 3, 1),
+  defaultView: Views.WEEK,
+  views: [Views.WEEK, Views.DAY],
+  components: {
+    timeIndicatorWrapper: customComponents.timeIndicatorWrapper,
+  },
+}
+
 export const CustomDateCellWrapper = Template.bind({})
 CustomDateCellWrapper.storyName = 'add custom dateCellWrapper'
 CustomDateCellWrapper.args = {
@@ -96,5 +119,37 @@ CustomNoAgendaEventsLabel.args = {
   events,
   messages: {
     noEventsInRange: 'There are no special events in this range [test message]',
+  },
+}
+
+export const CustomDayColumnWrapper = Template.bind({})
+CustomDayColumnWrapper.storyName = 'add custom dayColumnWrapper'
+CustomDayColumnWrapper.args = {
+  defaultView: Views.DAY,
+  events: resourceEvents,
+  resources: resources,
+  resourceAccessor: 'resourceId',
+  resourceIdAccessor: 'id',
+  resourceTitleAccessor: 'name',
+  components: {
+    dayColumnWrapper: customComponents.dayColumnWrapper,
+  },
+}
+CustomDayColumnWrapper.parameters = {
+  docs: {
+    description: {
+      story:
+        'The custom DayColumnWrapper allows you to add your own custom logic when rendering a Day Column.',
+    },
+  },
+}
+
+export const CustomShowMore = Template.bind({})
+CustomShowMore.storyName = 'add custom showMore'
+CustomShowMore.args = {
+  defaultView: Views.MONTH,
+  events,
+  components: {
+    showMore: customComponents.showMore,
   },
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { action } from '@storybook/addon-actions'
+import { action } from 'storybook/actions'
 import { Calendar } from '../src'
 
 import { Calendar as BaseCalendar, Views, events } from './helpers'
@@ -7,6 +7,13 @@ import { Calendar as BaseCalendar, Views, events } from './helpers'
 export default {
   title: 'Additional Examples/Timeslots',
   component: Calendar,
+  decorators: [
+    (Story) => (
+      <div className="height600">
+        <Story />
+      </div>
+    ),
+  ],
 }
 
 const Template = (args) => <BaseCalendar {...args} />

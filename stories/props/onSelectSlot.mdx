@@ -1,5 +1,6 @@
-import { Canvas, Story } from '@storybook/addon-docs'
+import { Canvas } from '@storybook/addon-docs/blocks'
 import LinkTo from '@storybook/addon-links/react'
+import * as Stories from './onSelectSlot.stories'
 
 # onSelectSlot
 
@@ -16,6 +17,7 @@ _Things To Know:_ When you 'doubleClick', both 'click' and 'doubleClick' will fi
   end: Date,
   slots: Array<Date>,
   action: 'select' | 'click' | 'doubleClick',
+  resourceId: ?number, // only if the calendar is resource view
   bounds: ?{
     // For "select" action
     x: number,
@@ -37,8 +39,6 @@ _Things To Know:_ When you 'doubleClick', both 'click' and 'doubleClick' will fi
 
 ## What's The Difference?
 
-How is this different from <LinkTo kind="props" story="cal-selecting">onSelecting</LinkTo>? That is a very good question. The `onSelecting` method is only available in the Time views (`week`, `work week`, `day`), whereas `onSelectSlot` is also available in the `month` view. The `onSelecting` method allows you to 'cancel' your selection by returning `false`. The `onSelectSlot` method returns a `slotInfo` object, containing a lot of additional information about your selection.
+How is this different from <LinkTo kind="props" story="on-selecting">onSelecting</LinkTo>? That is a very good question. The `onSelecting` method is only available in the Time views (`week`, `work week`, `day`), whereas `onSelectSlot` is also available in the `month` view. The `onSelecting` method allows you to 'cancel' your selection by returning `false`. The `onSelectSlot` method provides a parameter, `slotInfo` object, containing a lot of additional information about your selection.
 
-<Canvas>
-  <Story id="props--on-select-slot" />
-</Canvas>
+<Canvas of={Stories.OnSelectSlot} meta={Stories} />
