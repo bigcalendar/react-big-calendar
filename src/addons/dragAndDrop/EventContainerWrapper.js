@@ -107,6 +107,10 @@ class EventContainerWrapper extends React.Component {
       }
     }
 
+    // Time columns only resize vertically. A LEFT/RIGHT resize belongs to
+    // the all-day row, so there is no range to preview here.
+    if (!newRange) return
+
     this.update(event, newRange)
   }
 
@@ -195,6 +199,15 @@ class EventContainerWrapper extends React.Component {
 
       if (!dragAndDropAction.action) return false
       if (dragAndDropAction.action === 'resize') {
+        // Time columns only handle vertical resizes. Without this check a
+        // scrolled column, whose box extends above the visible grid, would
+        // claim LEFT/RIGHT resizes of all-day events.
+        if (
+          dragAndDropAction.direction !== 'UP' &&
+          dragAndDropAction.direction !== 'DOWN'
+        ) {
+          return false
+        }
         return pointInColumn(getBoundsForNode(node), point)
       }
 
@@ -274,6 +287,13 @@ class EventContainerWrapper extends React.Component {
     const { resource } = this.props
     const { event } = this.state
     this.reset()
+
+    // No preview was stored, so there is nothing to commit. Still end the
+    // interaction so the shared drag-and-drop action doesn't stay stuck.
+    if (!event) {
+      this.context.draggable.onEnd(null)
+      return
+    }
 
     this.context.draggable.onEnd({
       start: event.start,
