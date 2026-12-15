@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import React from 'react'
 import clsx from 'clsx'
+import { activateOnKeyDown } from './utils/helpers'
 
 class EventCell extends React.Component {
   render() {
@@ -61,6 +62,8 @@ class EventCell extends React.Component {
     return (
       <EventWrapper {...this.props} type="date">
         <div
+          role="button"
+          tabIndex={0}
           {...props}
           style={{ ...userProps.style, ...style }}
           className={clsx('rbc-event', className, userProps.className, {
@@ -71,7 +74,10 @@ class EventCell extends React.Component {
           })}
           onClick={(e) => onSelect && onSelect(event, e)}
           onDoubleClick={(e) => onDoubleClick && onDoubleClick(event, e)}
-          onKeyDown={(e) => onKeyPress && onKeyPress(event, e)}
+          onKeyDown={(e) => {
+            onKeyPress && onKeyPress(event, e)
+            activateOnKeyDown(e, (e) => onSelect && onSelect(event, e))
+          }}
         >
           {typeof children === 'function' ? children(content) : content}
         </div>

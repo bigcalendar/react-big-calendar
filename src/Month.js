@@ -86,11 +86,9 @@ class MonthView extends React.Component {
     return (
       <div
         className={clsx('rbc-month-view', className)}
-        role="table"
-        aria-label="Month View"
         ref={this.containerRef}
       >
-        <div className="rbc-row rbc-month-header" role="row">
+        <div className="rbc-row rbc-month-header">
           {this.renderHeaders(weeks[0])}
         </div>
         {weeks.map(this.renderWeek)}
@@ -175,11 +173,11 @@ class MonthView extends React.Component {
           isOffRange && 'rbc-off-range',
           isCurrent && 'rbc-current'
         )}
-        role="cell"
       >
         <DateHeaderComponent
           label={label}
           date={date}
+          localizer={localizer}
           drilldownView={drilldownView}
           isOffRange={isOffRange}
           onDrillDown={(e) => this.handleHeadingClick(date, drilldownView, e)}

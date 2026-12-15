@@ -140,4 +140,30 @@ describe('EventCell', () => {
       fireEvent.click(container.querySelector('.rbc-event'))
     ).not.toThrow()
   })
+
+  test('is a keyboard-focusable button', () => {
+    const { getByRole } = render(<EventCell {...defaultProps} />)
+    expect(getByRole('button', { name: 'Test Event' })).toHaveAttribute(
+      'tabindex',
+      '0'
+    )
+  })
+
+  test.each(['Enter', ' '])('calls onSelect when %p is pressed', (key) => {
+    const onSelect = jest.fn()
+    const { getByRole } = render(
+      <EventCell {...defaultProps} onSelect={onSelect} />
+    )
+    fireEvent.keyDown(getByRole('button'), { key })
+    expect(onSelect).toHaveBeenCalledWith(defaultProps.event, expect.anything())
+  })
+
+  test('does not call onSelect for other keys', () => {
+    const onSelect = jest.fn()
+    const { getByRole } = render(
+      <EventCell {...defaultProps} onSelect={onSelect} />
+    )
+    fireEvent.keyDown(getByRole('button'), { key: 'Tab' })
+    expect(onSelect).not.toHaveBeenCalled()
+  })
 })

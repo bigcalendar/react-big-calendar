@@ -1,6 +1,6 @@
 @use 'sass:color';
 
-$out-of-range-color: color.adjust(#333, $lightness: 40%) !default;
+$out-of-range-color: color.adjust(#333, $lightness: 20%) !default;
 $out-of-range-bg-color: color.adjust(#333, $lightness: 70%) !default;
 
 $calendar-border: #ddd !default;

@@ -352,7 +352,7 @@ export default class TimeGrid extends Component {
       selected,
       allDayMaxRows: this.props.showAllEvents
         ? Infinity
-        : this.props.allDayMaxRows ?? Infinity,
+        : (this.props.allDayMaxRows ?? Infinity),
       resources: this.memoizedResources(resources, accessors),
       selectable: this.props.selectable,
       accessors,
@@ -388,6 +388,7 @@ export default class TimeGrid extends Component {
         <div
           ref={this.contentRef}
           className="rbc-time-content"
+          tabIndex={0}
           onScroll={this.handleScroll}
         >
           <TimeGutter

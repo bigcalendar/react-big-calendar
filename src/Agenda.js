@@ -9,7 +9,7 @@ import { navigate } from './utils/constants'
 import { inRange } from './utils/eventLevels'
 import { isSelected } from './utils/selection'
 
-const DEFAULT_LENGTH = 30;
+const DEFAULT_LENGTH = 30
 function Agenda({
   accessors,
   components,
@@ -174,7 +174,7 @@ function Agenda({
   events.sort((a, b) => +accessors.start(a) - +accessors.start(b))
 
   return (
-    <div className="rbc-agenda-view">
+    <div className="rbc-agenda-view" tabIndex={0}>
       {events.length !== 0 ? (
         <React.Fragment>
           <table ref={headerRef} className="rbc-agenda-table">
@@ -223,11 +223,7 @@ Agenda.range = (start, { length = DEFAULT_LENGTH, localizer }) => {
   return { start, end }
 }
 
-Agenda.navigate = (
-  date,
-  action,
-  { length = DEFAULT_LENGTH, localizer }
-) => {
+Agenda.navigate = (date, action, { length = DEFAULT_LENGTH, localizer }) => {
   switch (action) {
     case navigate.PREVIOUS:
       return localizer.add(date, -length, 'day')

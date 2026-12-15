@@ -120,6 +120,37 @@ describe('TimeGridEvent', () => {
     expect(onKeyPress).toHaveBeenCalled()
   })
 
+  test.each(['Enter', ' '])('calls onClick when %p is pressed', (key) => {
+    const onClick = jest.fn()
+    const { getByRole } = render(
+      <TimeGridEvent {...defaultProps} onClick={onClick} />
+    )
+    fireEvent.keyDown(getByRole('button'), { key })
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  test('does not call onClick for other keys', () => {
+    const onClick = jest.fn()
+    const { getByRole } = render(
+      <TimeGridEvent {...defaultProps} onClick={onClick} />
+    )
+    fireEvent.keyDown(getByRole('button'), { key: 'a' })
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  test('does not call onClick when onKeyPress prevents default', () => {
+    const onClick = jest.fn()
+    const { getByRole } = render(
+      <TimeGridEvent
+        {...defaultProps}
+        onClick={onClick}
+        onKeyPress={(e) => e.preventDefault()}
+      />
+    )
+    fireEvent.keyDown(getByRole('button'), { key: 'Enter' })
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
   test('renders without title attribute when tooltip is falsy', () => {
     const noTooltipAccessors = {
       ...accessors,
