@@ -10,6 +10,11 @@
 .rbc-row-segment {
   padding: 0 1px 1px 1px;
 
+  // WCAG 2.5.8 Target Size (Minimum)
+  .rbc-event {
+    min-height: 24px;
+  }
+
   .rbc-event-content {
     @include ellipsis;
   }

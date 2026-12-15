@@ -5,9 +5,9 @@ import ResourceHeader from '../../src/ResourceHeader'
 import DateHeader from '../../src/DateHeader'
 
 describe('Header', () => {
-  test('renders a span with columnheader role', () => {
-    const { getByRole } = render(<Header label="Monday" />)
-    expect(getByRole('columnheader')).toBeInTheDocument()
+  test('does not render an ARIA role outside of a table structure', () => {
+    const { container } = render(<Header label="Monday" />)
+    expect(container.querySelector('[role]')).toBeNull()
   })
 
   test('renders the label text', () => {
@@ -16,8 +16,8 @@ describe('Header', () => {
   })
 
   test('renders without crashing when label is omitted', () => {
-    const { getByRole } = render(<Header />)
-    expect(getByRole('columnheader')).toBeInTheDocument()
+    const { container } = render(<Header />)
+    expect(container.querySelector('span')).toBeInTheDocument()
   })
 })
 
@@ -56,6 +56,24 @@ describe('DateHeader', () => {
     )
     getByRole('button').click()
     expect(onDrillDown).toHaveBeenCalledTimes(1)
+  })
+
+  test('gives the button an accessible name with the full date', () => {
+    const date = new Date(2015, 3, 1)
+    const localizer = { format: jest.fn(() => 'Wednesday Apr 01') }
+    const { getByRole } = render(
+      <DateHeader
+        label="01"
+        date={date}
+        localizer={localizer}
+        drilldownView="day"
+        onDrillDown={() => {}}
+      />
+    )
+    expect(localizer.format).toHaveBeenCalledWith(date, 'dayHeaderFormat')
+    expect(
+      getByRole('button', { name: '01, Wednesday Apr 01' })
+    ).toBeInTheDocument()
   })
 
   test('renders the label in the button', () => {

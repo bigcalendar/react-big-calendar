@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import React from 'react'
+import { activateOnKeyDown } from './utils/helpers'
 
 function stringifyPercent(v) {
   return typeof v === 'string' ? v : v + '%'
@@ -58,7 +59,10 @@ function TimeGridEvent(props) {
         onClick={onClick}
         onDoubleClick={onDoubleClick}
         style={eventStyle}
-        onKeyDown={onKeyPress}
+        onKeyDown={(e) => {
+          onKeyPress && onKeyPress(e)
+          activateOnKeyDown(e, onClick)
+        }}
         title={
           tooltip
             ? (typeof label === 'string' ? label + ': ' : '') + tooltip

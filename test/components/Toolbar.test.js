@@ -87,6 +87,12 @@ describe('Toolbar', () => {
     expect(getByText(msgs.week).className).not.toContain('rbc-active')
   })
 
+  test('exposes the active view button state with aria-pressed', () => {
+    const { getByText } = render(<Toolbar {...defaultProps} view="month" />)
+    expect(getByText(msgs.month)).toHaveAttribute('aria-pressed', 'true')
+    expect(getByText(msgs.week)).toHaveAttribute('aria-pressed', 'false')
+  })
+
   test('does not render view buttons when only one view is provided', () => {
     const { queryByText } = render(
       <Toolbar {...defaultProps} views={['month']} />

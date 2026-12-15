@@ -58,6 +58,7 @@ class Toolbar extends React.Component {
           type="button"
           key={name}
           className={clsx({ 'rbc-active': view === name })}
+          aria-pressed={view === name}
           onClick={this.view.bind(null, name)}
         >
           {messages[name]}

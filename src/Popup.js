@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import React, { useEffect, useLayoutEffect } from 'react'
 import PropTypes from 'prop-types'
 import getOffset from 'dom-helpers/offset'
 
@@ -67,15 +67,36 @@ function Pop({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset.x, offset.y, target])
 
+  // Move focus into the popup when it opens, and return it to the element that
+  // opened it on close, unless the user has already moved focus elsewhere.
+  useEffect(() => {
+    const node = popperRef.current
+    node.focus({ preventScroll: true })
+    return () => {
+      const active = document.activeElement
+      if (!active || active === document.body || node.contains(active)) {
+        target?.focus?.()
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const { width } = position
   const style = {
     minWidth: width + width / 2,
   }
+  const heading = localizer.format(slotStart, 'dayHeaderFormat')
   return (
-    <div style={style} className="rbc-overlay" ref={popperRef}>
-      <div className="rbc-overlay-header">
-        {localizer.format(slotStart, 'dayHeaderFormat')}
-      </div>
+    <div
+      style={style}
+      className="rbc-overlay"
+      ref={popperRef}
+      role="dialog"
+      aria-label={heading}
+      tabIndex={-1}
+      onKeyDown={(e) => e.key === 'Escape' && show()}
+    >
+      <div className="rbc-overlay-header">{heading}</div>
       {events.map((event, idx) => (
         <EventCell
           key={idx}

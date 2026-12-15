@@ -72,6 +72,11 @@
   }
 }
 
+// Keep the header row tall enough for 24px drill-down targets (WCAG 2.5.8)
+.rbc-time-header-cell {
+  flex-shrink: 0;
+}
+
 .rbc-time-header-cell-single-day {
   display: none;
 }

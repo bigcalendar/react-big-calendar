@@ -89,6 +89,9 @@
   border: none;
   cursor: pointer;
   user-select: text;
+  // WCAG 2.5.8 Target Size (Minimum)
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .rbc-row-content {

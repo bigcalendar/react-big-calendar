@@ -150,7 +150,7 @@ class DateContentRow extends React.Component {
     }
 
     return (
-      <div className={className} role="rowgroup" ref={this.containerRef}>
+      <div className={className} ref={this.containerRef}>
         <BackgroundCells
           localizer={localizer}
           date={date}
@@ -173,7 +173,6 @@ class DateContentRow extends React.Component {
             'rbc-row-content',
             showAllEvents && 'rbc-row-content-scrollable'
           )}
-          role="row"
         >
           {renderHeader && (
             <div className="rbc-row " ref={this.headingRowRef}>
@@ -181,7 +180,11 @@ class DateContentRow extends React.Component {
             </div>
           )}
           <ScrollableWeekComponent>
-            <WeekWrapper isAllDay={isAllDay} {...eventRowProps} rtl={this.props.rtl}>
+            <WeekWrapper
+              isAllDay={isAllDay}
+              {...eventRowProps}
+              rtl={this.props.rtl}
+            >
               {levels.map((segs, idx) => (
                 <EventRow key={idx} segments={segs} {...eventRowProps} />
               ))}

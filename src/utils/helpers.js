@@ -19,3 +19,13 @@ export function isFirstFocusedRender(component) {
     (component.state.focused && (component._firstFocus = true))
   )
 }
+
+/**
+ * Elements with role="button" must respond to Enter and Space like a native
+ * button. Runs `onActivate` unless an earlier handler called preventDefault.
+ */
+export function activateOnKeyDown(e, onActivate) {
+  if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return
+  e.preventDefault()
+  onActivate && onActivate(e)
+}
