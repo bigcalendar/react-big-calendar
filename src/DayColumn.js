@@ -278,10 +278,10 @@ class DayColumn extends React.Component {
       longPressThreshold: longPressThreshold,
     }))
 
-    let maybeSelect = (box) => {
+    let maybeSelect = (box, isStart = false) => {
       let onSelecting = this.props.onSelecting
       let current = this.state || {}
-      let state = selectionState(box)
+      let state = selectionState(box, isStart)
       let { startDate: start, endDate: end } = state
 
       if (onSelecting) {
@@ -302,13 +302,14 @@ class DayColumn extends React.Component {
       }
     }
 
-    let selectionState = (point) => {
+    let selectionState = (point, isStart = false) => {
       let currentSlot = this.slotMetrics.closestSlotFromPoint(
         point,
         getBoundsForNode(node)
       )
 
-      if (!this.state.selecting) {
+      // selectStart and selecting can run before React commits setState.
+      if (isStart) {
         this._initialSlot = currentSlot
       }
 
@@ -335,7 +336,7 @@ class DayColumn extends React.Component {
 
     let selectorClicksHandler = (box, actionType) => {
       if (!isEvent(this.containerRef.current, box)) {
-        const { startDate, endDate } = selectionState(box)
+        const { startDate, endDate } = selectionState(box, true)
         this._selectSlot({
           startDate,
           endDate,
@@ -347,7 +348,7 @@ class DayColumn extends React.Component {
     }
 
     selector.on('selecting', maybeSelect)
-    selector.on('selectStart', maybeSelect)
+    selector.on('selectStart', (box) => maybeSelect(box, true))
 
     selector.on('beforeSelect', (box) => {
       if (this.props.selectable !== 'ignoreEvents') return
