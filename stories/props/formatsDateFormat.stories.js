@@ -17,6 +17,8 @@ export function FormatsDateFormat() {
       formats: {
         dateFormat: (date, culture, localizer) =>
           localizer.format(date, 'D', culture),
+        dateAriaFormat: (date, culture, localizer) =>
+          localizer.format(date, 'dddd, LL', culture),
       },
     }),
     []

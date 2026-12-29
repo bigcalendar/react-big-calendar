@@ -87,6 +87,15 @@
   }
 }
 
+.rbc-date-cell-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .rbc-row-bg {
   @include abs-full;
   display: flex;

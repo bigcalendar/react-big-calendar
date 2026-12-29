@@ -6,6 +6,12 @@ const localizer = dayjsLocalizer(dayjs)
 const d = (y, m, day, h = 0, min = 0) => new Date(y, m, day, h, min)
 
 describe('formats', () => {
+  test('includes month and year in the accessible date', () => {
+    expect(localizer.format(d(2023, 0, 15), formats.dateAriaFormat, 'en')).toBe(
+      'January 15, 2023'
+    )
+  })
+
   test('dateFormat is defined', () => expect(formats.dateFormat).toBeDefined())
   test('monthHeaderFormat is defined', () => expect(formats.monthHeaderFormat).toBeDefined())
 })

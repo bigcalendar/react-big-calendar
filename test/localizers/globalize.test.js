@@ -46,6 +46,10 @@ function makeOldGlobalize() {
 }
 
 describe('formats', () => {
+  test('uses the locale long date for accessible month cells', () => {
+    expect(formats.dateAriaFormat).toEqual({ date: 'long' })
+  })
+
   test('dateFormat is defined', () => expect(formats.dateFormat).toBeDefined())
   test('monthHeaderFormat is defined', () => expect(formats.monthHeaderFormat).toBeDefined())
 })

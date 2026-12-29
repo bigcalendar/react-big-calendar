@@ -179,6 +179,7 @@ class MonthView extends React.Component {
       >
         <DateHeaderComponent
           label={label}
+          ariaLabel={localizer.format(date, 'dateAriaFormat')}
           date={date}
           drilldownView={drilldownView}
           isOffRange={isOffRange}

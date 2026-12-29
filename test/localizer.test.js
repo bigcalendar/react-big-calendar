@@ -176,6 +176,16 @@ describe('DateLocalizer constructor', () => {
 })
 
 describe('mergeWithDefaults', () => {
+  test('uses the existing formats for localizers without a dateAriaFormat', () => {
+    const custom = new DateLocalizer(makeSpec({
+      formats: { dateFormat: 'day', monthHeaderFormat: 'monthYear' },
+    }))
+    const merged = mergeWithDefaults(custom, null, { dateFormat: 'customDay' }, {})
+    expect(merged.format(new Date(2023, 0, 15), 'dateAriaFormat')).toBe(
+      'formatted:customDay formatted:monthYear'
+    )
+  })
+
   const loc = new DateLocalizer(makeSpec())
 
   test('returns an object with format and startOfWeek', () => {
