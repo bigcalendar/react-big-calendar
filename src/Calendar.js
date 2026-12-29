@@ -689,6 +689,12 @@ class Calendar extends React.Component {
       dateFormat,
 
       /**
+       * Accessible name for a date in Month view. Defaults to the localizer's
+       * long date, including month and year, independently of dateFormat.
+       */
+      dateAriaFormat: dateFormat,
+
+      /**
        * A day of the week format for Week and Day headings,
        * e.g. "Wed 01/04"
        *

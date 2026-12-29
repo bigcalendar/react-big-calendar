@@ -206,6 +206,17 @@ export function mergeWithDefaults(
     ...formatOverrides,
   }
 
+  // Third-party localizers may only implement the original month formats.
+  if (!formats.dateAriaFormat) {
+    formats.dateAriaFormat = (date, culture, local) =>
+      [
+        local.format(date, formats.dateFormat, culture),
+        local.format(date, formats.monthHeaderFormat, culture),
+      ]
+        .filter(Boolean)
+        .join(' ')
+  }
+
   return {
     ...localizer,
     messages,

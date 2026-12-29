@@ -20,6 +20,7 @@ const timeRangeEndFormat = ({ end }, culture, local) =>
 
 export const formats = {
   dateFormat: 'DD',
+  dateAriaFormat: 'LL',
   dayFormat: 'DD ddd',
   weekdayFormat: 'ddd',
 

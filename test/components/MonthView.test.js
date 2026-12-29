@@ -24,6 +24,66 @@ const makeMonthEvents = () => [
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 describe('MonthView — navigation and drilldown', () => {
+  test('names each drilldown button with its own date across the year boundary', () => {
+    const onDrillDown = jest.fn()
+    const { getByRole } = render(
+      <Calendar
+        {...baseCalendarProps}
+        defaultDate={new Date(2024, 0, 15)}
+        events={[]}
+        onDrillDown={onDrillDown}
+      />
+    )
+
+    const previous = getByRole('button', { name: 'December 31, 2023' })
+    expect(previous).toHaveTextContent(/^31$/)
+    expect(getByRole('button', { name: 'January 31, 2024' })).toHaveTextContent(/^31$/)
+    fireEvent.click(previous)
+    expect(onDrillDown.mock.calls[0][0]).toEqual(new Date(2023, 11, 31))
+  })
+
+  test('keeps an accessible date on non-interactive cells without adding a button', () => {
+    const { getByRole, queryByRole } = render(
+      <Calendar
+        {...baseCalendarProps}
+        events={[]}
+        getDrilldownView={() => null}
+      />
+    )
+    const name = 'January 15, 2023'
+    expect(getByRole('cell', { name })).toBeInTheDocument()
+    expect(queryByRole('button', { name })).toBeNull()
+  })
+
+  test('lets the accessible date use a different format from the visible day', () => {
+    const { getByRole } = render(
+      <Calendar
+        {...baseCalendarProps}
+        events={[]}
+        formats={{
+          dateFormat: 'D',
+          dateAriaFormat: (date, culture, local) =>
+            local.format(date, 'dddd, LL', culture),
+        }}
+      />
+    )
+    expect(getByRole('button', { name: 'Sunday, January 1, 2023' })).toHaveTextContent(/^1$/)
+  })
+
+  test('provides both labels to a custom date header', () => {
+    const CustomDateHeader = ({ label, ariaLabel }) => (
+      <button type="button" aria-label={ariaLabel}>{label}</button>
+    )
+    const { getByRole } = render(
+      <Calendar
+        {...baseCalendarProps}
+        events={[]}
+        components={{ dateHeader: CustomDateHeader }}
+      />
+    )
+    expect(getByRole('button', { name: 'January 1, 2023' })).toHaveTextContent(/^01$/)
+  })
+
   test('handleHeadingClick fires onDrillDown with date and view', () => {
     const onDrillDown = jest.fn()
     const { container } = render(

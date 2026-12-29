@@ -25,6 +25,7 @@ let weekRangeFormat = ({ start, end }, culture, local) =>
 
 export let formats = {
   dateFormat: 'dd',
+  dateAriaFormat: { date: 'long' },
   dayFormat: 'eee dd/MM',
   weekdayFormat: 'eee',
 

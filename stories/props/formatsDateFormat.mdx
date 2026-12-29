@@ -8,4 +8,12 @@ import * as Stories from './formatsDateFormat.stories'
 
 Format for the day of the month heading in the Month view. e.g. "01", "02", "03", etc
 
+## formats.dateAriaFormat
+
+Month view gives each day a full date for screen readers, including the month and year of that cell. This distinguishes dates from neighboring months even when both show the same day number.
+
+Use `formats.dateAriaFormat` to change the accessible date without changing the visible `dateFormat`. It accepts a format supported by your localizer or a formatter function. A custom `components.dateHeader` receives the result as `ariaLabel` alongside `label`.
+
+In this example, tab to a day to hear its weekday and full date. The button still shows just the day number.
+
 <Canvas of={Stories.FormatsDateFormat} meta={Stories} />

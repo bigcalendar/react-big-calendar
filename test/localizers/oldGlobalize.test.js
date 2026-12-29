@@ -17,6 +17,10 @@ function makeOldGlobalize() {
 const localizer = oldGlobalize(makeOldGlobalize())
 
 describe('formats', () => {
+  test('uses the legacy long date pattern for accessible month cells', () => {
+    expect(formats.dateAriaFormat).toBe('D')
+  })
+
   test('dateFormat is defined', () => expect(formats.dateFormat).toBeDefined())
   test('monthHeaderFormat is defined', () => expect(formats.monthHeaderFormat).toBeDefined())
 })

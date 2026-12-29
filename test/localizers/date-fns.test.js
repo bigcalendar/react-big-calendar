@@ -1,12 +1,12 @@
 import { format, startOfWeek, getDay } from 'date-fns'
-import { enUS } from 'date-fns/locale'
+import { enUS, fr } from 'date-fns/locale'
 import dateFnsLocalizer, { formats } from '../../src/localizers/date-fns'
 
 const localizer = dateFnsLocalizer({
   format,
   startOfWeek,
   getDay,
-  locales: { 'en-US': enUS },
+  locales: { 'en-US': enUS, fr },
 })
 
 const d = (y, m, day, h = 0, min = 0) => new Date(y, m, day, h, min)
@@ -27,6 +27,12 @@ describe('date-fns localizer — startOfWeek', () => {
 })
 
 describe('date-fns localizer — format', () => {
+  test('formats the accessible date in the requested culture', () => {
+    expect(localizer.format(d(2023, 0, 15), formats.dateAriaFormat, 'fr')).toBe(
+      '15 janvier 2023'
+    )
+  })
+
   test('formats a date as a string', () => {
     const result = localizer.format(d(2023, 0, 15), 'yyyy')
     expect(result).toBe('2023')
