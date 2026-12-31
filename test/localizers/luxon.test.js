@@ -259,6 +259,23 @@ describe('luxon localizer — null unit paths', () => {
 })
 
 describe('luxon localizer — week boundary branches', () => {
+  test.each([1, 2, 3, 4, 5, 6, 7])(
+    'keeps every day in the same week when firstDayOfWeek is %i',
+    (firstDayOfWeek) => {
+      const custom = luxonLocalizer(DateTime, { firstDayOfWeek })
+      // December 21, 2026 is a Monday (Luxon weekday 1).
+      const first = 20 + firstDayOfWeek
+      const start = d(2026, 11, first)
+      const end = new Date(2026, 11, first + 6, 23, 59, 59, 999)
+
+      for (let day = first; day <= first + 6; day++) {
+        const date = d(2026, 11, day, 12)
+        expect(custom.startOf(date, 'week')).toEqual(start)
+        expect(custom.endOf(date, 'week')).toEqual(end)
+      }
+    }
+  )
+
   test('startOf week (default Sunday-start) on a Wednesday', () => {
     const wed = d(2023, 0, 11) // Wednesday
     const result = localizer.startOf(wed, 'week')

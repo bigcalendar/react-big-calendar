@@ -78,32 +78,17 @@ export default function (DateTime, { firstDayOfWeek = 7 } = {}) {
     return [dtA, dtB, datePart]
   }
 
-  // Since Luxon (and current Intl API) has no support
-  // for culture based weekInfo, we need to handle
-  // the start of the week differently
-  // depending on locale, the firstDayOfWeek could also be Saturday, Sunday or Monday
+  // Map Luxon's Monday-based weekday to a zero-based offset in this week.
+  function daysSinceWeekStart(dtObj) {
+    return (dtObj.weekday - firstDayOfWeek + 7) % 7
+  }
+
   function startOfDTWeek(dtObj) {
-    const weekday = dtObj.weekday
-    if (weekday === firstDayOfWeek) {
-      return dtObj.startOf('day') // already beginning of week
-    } else if (firstDayOfWeek === 1) {
-      return dtObj.startOf('week') // fow is Monday, which is Luxon default
-    }
-    const diff = firstDayOfWeek === 7 ? weekday : weekday + (7 - firstDayOfWeek)
-    return dtObj.minus({ day: diff }).startOf('day')
+    return dtObj.minus({ days: daysSinceWeekStart(dtObj) }).startOf('day')
   }
 
   function endOfDTWeek(dtObj) {
-    const weekday = dtObj.weekday
-    const eow = firstDayOfWeek === 1 ? 7 : firstDayOfWeek - 1
-    if (weekday === eow) {
-      return dtObj.endOf('day') // already last day of the week
-    } else if (firstDayOfWeek === 1) {
-      return dtObj.endOf('week') // use Luxon default (Sunday)
-    }
-    const fromDate =
-      firstDayOfWeek > eow ? dtObj.plus({ day: firstDayOfWeek - eow }) : dtObj
-    return fromDate.set({ weekday: eow }).endOf('day')
+    return dtObj.plus({ days: 6 - daysSinceWeekStart(dtObj) }).endOf('day')
   }
 
   // This returns a DateTime instance
