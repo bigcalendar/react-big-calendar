@@ -276,6 +276,25 @@ describe('luxon localizer — week boundary branches', () => {
     }
   )
 
+  test('week comparisons use the same Tuesday boundary as inRange', () => {
+    const custom = luxonLocalizer(DateTime, { firstDayOfWeek: 2 })
+    const tuesday = d(2026, 11, 22)
+    const monday = d(2026, 11, 28)
+    const nextTuesday = d(2026, 11, 29)
+
+    expect(custom.inRange(monday, tuesday, tuesday, 'week')).toBe(true)
+    expect(custom.eq(tuesday, monday, 'week')).toBe(true)
+    expect(custom.neq(tuesday, monday, 'weeks')).toBe(false)
+    expect(custom.gte(tuesday, monday, 'week')).toBe(true)
+    expect(custom.lte(monday, tuesday, 'week')).toBe(true)
+    expect(custom.lt(monday, nextTuesday, 'week')).toBe(true)
+    expect(custom.gt(nextTuesday, monday, 'week')).toBe(true)
+  })
+
+  test('the default Sunday and the following Monday share a week', () => {
+    expect(localizer.eq(d(2026, 11, 27), d(2026, 11, 28), 'week')).toBe(true)
+  })
+
   test('startOf week (default Sunday-start) on a Wednesday', () => {
     const wed = d(2023, 0, 11) // Wednesday
     const result = localizer.startOf(wed, 'week')
